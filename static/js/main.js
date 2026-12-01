@@ -82,6 +82,12 @@
     btn?.addEventListener('click', () => { grid.classList.remove('collapsed'); btn.hidden = true; });
   });
 
+  // ---- Text-to-video clips play while on screen. Reduced motion or no JS: they keep native controls and never autoplay.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause())), { threshold: 0.25 });
+    document.querySelectorAll('.vgrid video').forEach((v) => { v.controls = false; io.observe(v); });
+  }
+
   // ---- Lightbox: every <a data-lb="group"> opens its href; arrows move within the group
   const dlg = document.getElementById('lightbox');
   if (dlg && typeof dlg.showModal === 'function') {
