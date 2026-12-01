@@ -310,10 +310,6 @@ abbr[title] { text-decoration: none; cursor: help; }
 }
 .tablist button:hover { color: var(--ink); }
 .tablist button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
-.count {
-  font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 999px;
-  background: color-mix(in srgb, currentColor 16%, transparent); font-variant-numeric: tabular-nums;
-}
 .tabpanel { border-radius: var(--radius); }
 .tabpanel:focus-visible { outline-offset: 6px; }
 .tabpanel + .tabpanel { margin-top: var(--s7); }
@@ -321,15 +317,12 @@ abbr[title] { text-decoration: none; cursor: help; }
 .tabs-on .panel-title { display: none; }
 .panel-title { font: 700 1.2rem/1.3 var(--serif); margin-bottom: var(--s2); }
 .panel-desc { max-width: 760px; margin: 0 auto var(--s5); text-align: center; color: var(--ink-2); font-size: .95rem; text-wrap: balance; }
-.panel-sub { font: 700 1.1rem/1.3 var(--serif); margin: var(--s6) 0 var(--s3); text-align: center; }
-.panel-sub span { display: block; margin-top: 2px; font: 500 .82rem/1.3 var(--sans); color: var(--ink-2); letter-spacing: .02em; }
 
 /* justified rows: each tile grows in proportion to its aspect ratio, so every row has one height.
    --h mirrors ROW_H in build/build_index.py */
 .jgrid { --h: 220px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .jgrid::after { content: ""; flex: 10000 1 0; }
 .g-edit { --h: 170px; gap: 10px; }
-.g-multi { --h: 150px; gap: 10px; }
 .tile {
   position: relative; display: block; overflow: hidden; border-radius: 8px;
   flex: var(--r) 1 calc(var(--r) * var(--h));
@@ -338,9 +331,9 @@ abbr[title] { text-decoration: none; cursor: help; }
 }
 .tile img { display: block; width: 100%; height: auto; transition: transform .25s ease; }
 .g-t2i .tile:hover img { transform: scale(1.035); }
-.g-edit .tile, .g-multi .tile { background: var(--card); border: 1px solid var(--line); padding: 6px; color: var(--ink-2); text-decoration: none; }
+.g-edit .tile { background: var(--card); border: 1px solid var(--line); padding: 6px; color: var(--ink-2); text-decoration: none; }
 .tile-ins { display: block; padding: 6px 2px 2px; font: italic .85rem/1.35 var(--serif); color: var(--ink-2); text-wrap: pretty; }
-.g-edit .tile:hover, .g-multi .tile:hover { border-color: var(--brand); }
+.g-edit .tile:hover { border-color: var(--brand); }
 .tile-cap {
   position: absolute; inset: auto 0 0 0; padding: 32px 12px 0;
   border-bottom: 10px solid transparent; /* bottom space outside the clamp's clip box */
@@ -351,8 +344,8 @@ abbr[title] { text-decoration: none; cursor: help; }
 }
 .tile:hover .tile-cap, .tile:focus-visible .tile-cap { opacity: 1; transform: none; }
 .tile:focus-visible { outline-offset: 3px; }
-.collapsed .tile[data-more], .collapsed .tile.cut { display: none; }
-.jgrid.collapsed::after, .g-multi::after { display: none; } /* rows stretch; main.js holds back a short last row */
+.collapsed .tile.cut { display: none; }
+.jgrid.packed::after { display: none; } /* main.js sizes every tile so each row is exactly full */
 .more-btn {
   display: block; margin: var(--s5) auto 0;
   font: 600 .92rem/1 var(--sans); color: var(--ink);
@@ -514,8 +507,7 @@ abbr[title] { text-decoration: none; cursor: help; }
   .affils { flex-direction: column; gap: 0; font-size: .9rem; }
   .abstract { text-align: left; }
   .jgrid { --h: 128px; gap: 6px; }
-  .g-edit .tile, .g-multi .tile { flex-basis: 100%; max-width: none; padding: 4px; }
-  .g-edit.collapsed .tile:nth-child(n+7) { display: none; } /* one per row here, so start with fewer */
+  .g-edit .tile { flex-basis: 100%; max-width: none; padding: 4px; }
   .tile-ins { font-size: .78rem; }
   .tablist { border-radius: 16px; }
   .tablist button { padding: 0 14px; font-size: .88rem; }

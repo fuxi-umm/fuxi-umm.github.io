@@ -31,34 +31,55 @@
     select(0);
   });
 
-  // ---- "Show N more" reveals the grid right before it; without JS every tile is visible.
-  // While collapsed, rows stretch to full width, so a short last row is held back too.
-  document.querySelectorAll('[data-more-btn]').forEach((btn) => {
-    const grid = btn.previousElementSibling;
+  // ---- Justified gallery: every row, the last one included, is packed to the full width.
+  // Row breaks minimise the squared log deviation of each row's height from the target --h (Knuth-Plass style DP).
+  // Until "Show more", only whole rows up to ~data-keep tiles show. Without JS the CSS flex layout and all tiles remain.
+  const phone = matchMedia('(max-width: 640px)');
+  document.querySelectorAll('.jgrid').forEach((grid) => {
+    const btn = grid.nextElementSibling?.matches('[data-more-btn]') ? grid.nextElementSibling : null;
     const tiles = [...grid.children];
+    const r = tiles.map((t) => parseFloat(t.style.getPropertyValue('--r')));
+    const keep = +grid.dataset.keep || tiles.length;
     let width = -1;
     const fit = () => {
-      if (grid.clientWidth === width) return; // only re-fit on width changes (tab shown, resize)
-      width = grid.clientWidth;
+      const W = grid.clientWidth - 1; // 1px slack so rounding never wraps a row
+      if (W < 1 || W + 1 === width) return; // hidden tab, or no width change
+      width = W + 1;
+      const cs = getComputedStyle(grid);
+      const gap = parseFloat(cs.columnGap) || 0;
+      const H = parseFloat(cs.getPropertyValue('--h')) || 200;
+      const ext = tiles.map((t) => { const s = getComputedStyle(t); return parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) + parseFloat(s.borderLeftWidth) + parseFloat(s.borderRightWidth); });
+      let rows = [];
+      if (phone.matches && grid.classList.contains('g-edit')) { // CSS stacks edit tiles one per row on phones
+        tiles.forEach((t, i) => { t.style.flex = ''; t.style.maxWidth = ''; rows.push([i]); });
+      } else {
+        const n = tiles.length;
+        const height = (i, j) => { let sr = 0, se = 0; for (let k = i; k < j; k++) { sr += r[k]; se += ext[k]; } return (W - gap * (j - i - 1) - se) / sr; };
+        const best = [0], from = [0];
+        for (let j = 1; j <= n; j++) {
+          best[j] = Infinity;
+          for (let i = j - 1; i >= 0; i--) {
+            const h = height(i, j);
+            if (h < H * 0.45) break; // more tiles only make the row shorter
+            const c = best[i] + Math.log(h / H) ** 2 + (h > H * 1.8 ? 100 : 0);
+            if (c < best[j]) { best[j] = c; from[j] = i; }
+          }
+        }
+        for (let j = n; j > 0; j = from[j]) rows.unshift([...Array(j - from[j]).keys()].map((k) => from[j] + k));
+        rows.forEach((row) => {
+          const h = height(row[0], row[row.length - 1] + 1);
+          row.forEach((i) => { tiles[i].style.flex = `0 0 ${Math.floor((r[i] * h + ext[i]) * 100) / 100}px`; tiles[i].style.maxWidth = 'none'; });
+        });
+      }
+      let shown = 0;
+      const cut = rows.findIndex((row) => (shown += row.length) >= keep) + 1;
       tiles.forEach((t) => t.classList.remove('cut'));
-      const vis = tiles.filter((t) => t.offsetWidth); // CSS may hide more on phones
-      if (!vis.length) return; // inside a hidden tab
-      const top = vis[vis.length - 1].offsetTop;
-      const last = vis.filter((t) => t.offsetTop === top);
-      const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-      const used = last.reduce((s, t) => s + t.offsetWidth + gap, -gap);
-      if (last.length < vis.length && used < 0.92 * width) last.forEach((t) => t.classList.add('cut'));
-      btn.textContent = `Show ${tiles.filter((t) => !t.offsetWidth).length} more`;
+      if (cut > 0 && cut < rows.length) rows.slice(cut).flat().forEach((i) => tiles[i].classList.add('cut'));
+      if (btn) btn.hidden = !grid.classList.contains('collapsed') || !(cut > 0 && cut < rows.length);
     };
-    const ro = new ResizeObserver(fit);
-    grid.classList.add('collapsed');
-    btn.hidden = false;
-    ro.observe(grid);
-    btn.addEventListener('click', () => {
-      ro.disconnect();
-      grid.classList.remove('collapsed');
-      btn.hidden = true;
-    });
+    grid.classList.add('collapsed', 'packed');
+    new ResizeObserver(fit).observe(grid);
+    btn?.addEventListener('click', () => { grid.classList.remove('collapsed'); btn.hidden = true; });
   });
 
   // ---- Lightbox: every <a data-lb="group"> opens its href; arrows move within the group
