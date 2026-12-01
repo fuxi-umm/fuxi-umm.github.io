@@ -431,15 +431,14 @@ abbr[title] { text-decoration: none; cursor: help; }
 .stack-base { font-weight: 650; }
 .stack-note { color: var(--ink-2); font-size: .85rem; }
 .mod {
-  --acc: var(--depth); --acc-t: var(--depth-t); --acc-bg: var(--depth-bg);
+  --acc: var(--depth);
   display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap;
   padding: 3px 10px; border-radius: 999px; font-size: .84rem; font-weight: 600;
-  color: var(--acc-t); background: var(--acc-bg); border: 1px solid color-mix(in srgb, var(--acc) 30%, transparent);
+  color: #fff; background: var(--acc); border: 1px solid var(--acc);
 }
 .mod small { font-size: .9em; font-weight: 500; opacity: .85; }
-.mod-width { --acc: var(--width); --acc-t: var(--width-t); --acc-bg: var(--width-bg); }
-.mod-repr { --acc: var(--repr); --acc-t: var(--repr-t); --acc-bg: var(--repr-bg); }
-.mod.is-new, tr.ours .mod { background: var(--acc); border-color: var(--acc); color: #fff; }
+.mod-width { --acc: var(--width); }
+.mod-repr { --acc: var(--repr); }
 .mod-eq { font: 700 1rem/1 var(--serif); color: var(--ink); margin-left: 4px; white-space: nowrap; }
 
 /* ------------------------------------------------------------ bibtex + footer */
